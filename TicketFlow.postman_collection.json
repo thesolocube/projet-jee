@@ -1,0 +1,199 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "TicketFlow Microservices API",
+		"description": "Collection complète de test pour la plateforme microservices TicketFlow (TP1 à TP6).\n\nVariables d'environnement supportées :\n- gateway_url: http://localhost:8082\n- eureka_url: http://localhost:8761\n- config_url: http://localhost:8888\n- customer_url: http://localhost:8081\n- event_url: http://localhost:8084\n- booking_url: http://localhost:8083",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "gateway_url", "value": "http://localhost:8082" },
+		{ "key": "eureka_url", "value": "http://localhost:8761" },
+		{ "key": "config_url", "value": "http://localhost:8888" },
+		{ "key": "customer_url", "value": "http://localhost:8081" },
+		{ "key": "event_url", "value": "http://localhost:8084" },
+		{ "key": "booking_url", "value": "http://localhost:8083" }
+	],
+	"item": [
+		{
+			"name": "1. TP1 & TP2 — API Gateway & Eureka",
+			"item": [
+				{
+					"name": "GET Actuator Routes (Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{gateway_url}}/actuator/gateway/routes", "host": ["{{gateway_url}}"], "path": ["actuator", "gateway", "routes"] },
+						"description": "Vérifie les routes actives configurées dans Spring Cloud Gateway."
+					}
+				},
+				{
+					"name": "POST Customer (via Gateway)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Alice Dupont\",\n  \"email\": \"alice@example.com\",\n  \"phoneNumber\": \"0601020304\"\n}"
+						},
+						"url": { "raw": "{{gateway_url}}/api/customers", "host": ["{{gateway_url}}"], "path": ["api", "customers"] },
+						"description": "Crée un client via la Gateway (doit renvoyer 201 Created et le header X-Served-By: api-gateway)."
+					}
+				},
+				{
+					"name": "GET All Customers (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{gateway_url}}/api/customers", "host": ["{{gateway_url}}"], "path": ["api", "customers"] },
+						"description": "Récupère tous les clients via la Gateway avec routage dynamique Eureka lb://customer-service."
+					}
+				},
+				{
+					"name": "GET Customer by ID (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{gateway_url}}/api/customers/1", "host": ["{{gateway_url}}"], "path": ["api", "customers", "1"] }
+					}
+				},
+				{
+					"name": "GET Customer via Discovery Locator",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{gateway_url}}/customer-service/api/customers", "host": ["{{gateway_url}}"], "path": ["customer-service", "api", "customers"] },
+						"description": "Route dynamique automatique générée par Eureka Discovery Locator."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. TP3 — Config Server & Hot Reload",
+			"item": [
+				{
+					"name": "GET Config from Server (Customer Service)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{config_url}}/customer-service/default/main", "host": ["{{config_url}}"], "path": ["customer-service", "default", "main"] },
+						"description": "Interroge directement le Config Server pour lire les propriétés distribuées."
+					}
+				},
+				{
+					"name": "GET Dynamic Message (@RefreshScope)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{customer_url}}/api/config/message", "host": ["{{customer_url}}"], "path": ["api", "config", "message"] },
+						"description": "Lit la propriété ticketflow.message injectée avec @Value(\"${ticketflow.message}\")."
+					}
+				},
+				{
+					"name": "POST Actuator Refresh (Hot Reload)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": { "raw": "{{customer_url}}/actuator/refresh", "host": ["{{customer_url}}"], "path": ["actuator", "refresh"] },
+						"description": "Déclenche le rechargement à chaud des beans @RefreshScope sans redémarrer le microservice."
+					}
+				}
+			]
+		},
+		{
+			"name": "3. TP4 — OpenFeign (Booking -> Event)",
+			"item": [
+				{
+					"name": "POST Create Event (Draft)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Festival Solidays 2027\",\n  \"description\": \"Concerts et animations solidaires\",\n  \"venue\": \"Hippodrome de Longchamp\",\n  \"startsAt\": \"2027-06-25T18:00:00Z\",\n  \"price\": 55.00,\n  \"capacity\": 500\n}"
+						},
+						"url": { "raw": "{{event_url}}/api/events", "host": ["{{event_url}}"], "path": ["api", "events"] },
+						"description": "Crée un événement au statut DRAFT."
+					}
+				},
+				{
+					"name": "POST Publish Event",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": { "raw": "{{event_url}}/api/events/1/publish", "host": ["{{event_url}}"], "path": ["api", "events", "1", "publish"] },
+						"description": "Passe le statut de l'événement de DRAFT à PUBLISHED (requis avant réservation)."
+					}
+				},
+				{
+					"name": "GET Event by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{event_url}}/api/events/1", "host": ["{{event_url}}"], "path": ["api", "events", "1"] }
+					}
+				},
+				{
+					"name": "POST Create Booking (Calls Event via Feign)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"eventId\": 1,\n  \"customerId\": 42,\n  \"quantity\": 2\n}"
+						},
+						"url": { "raw": "{{booking_url}}/api/bookings", "host": ["{{booking_url}}"], "path": ["api", "bookings"] },
+						"description": "Effectue une réservation : booking-service appelle event-service via EventClient (OpenFeign) pour vérifier l'existence, le prix et les places."
+					}
+				},
+				{
+					"name": "GET Booking by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{booking_url}}/api/bookings/1", "host": ["{{booking_url}}"], "path": ["api", "bookings", "1"] }
+					}
+				},
+				{
+					"name": "POST Booking with Non-Existing Event (Expect 404)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"eventId\": 9999,\n  \"customerId\": 42,\n  \"quantity\": 1\n}"
+						},
+						"url": { "raw": "{{booking_url}}/api/bookings", "host": ["{{booking_url}}"], "path": ["api", "bookings"] },
+						"description": "Vérifie la transmission fidèle de l'erreur 404 quand l'événement n'existe pas."
+					}
+				}
+			]
+		},
+		{
+			"name": "4. TP5 — Resilience4j Circuit Breaker",
+			"item": [
+				{
+					"name": "GET Circuit Breaker State (Actuator)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{booking_url}}/actuator/health", "host": ["{{booking_url}}"], "path": ["actuator", "health"] },
+						"description": "Inspecte l'état du circuit breaker (CLOSED, OPEN, HALF_OPEN) via Actuator."
+					}
+				},
+				{
+					"name": "POST Booking when Event-Service is Down (Expect 503)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"eventId\": 1,\n  \"customerId\": 42,\n  \"quantity\": 1\n}"
+						},
+						"url": { "raw": "{{booking_url}}/api/bookings", "host": ["{{booking_url}}"], "path": ["api", "bookings"] },
+						"description": "À tester après avoir arrêté event-service. Les premiers appels échouent en 503 (timeout ou connection refused), puis les suivants sont coupés immédiatement (OPEN circuit breaker fail-fast)."
+					}
+				}
+			]
+		}
+	]
+}
