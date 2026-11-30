@@ -33,7 +33,7 @@
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"fullName\": \"Alice Dupont\",\n  \"email\": \"alice@example.com\",\n  \"phoneNumber\": \"0601020304\"\n}"
+							"raw": "{\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Dupont\",\n  \"email\": \"alice@example.com\",\n  \"phone\": \"0601020304\"\n}"
 						},
 						"url": { "raw": "{{gateway_url}}/api/customers", "host": ["{{gateway_url}}"], "path": ["api", "customers"] },
 						"description": "Crée un client via la Gateway (doit renvoyer 201 Created et le header X-Served-By: api-gateway)."

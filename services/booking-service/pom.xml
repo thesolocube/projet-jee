@@ -55,11 +55,11 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- H2 is kept for the light tests: fast, no Docker needed -->
+        <!-- H2 available at runtime so booking-service works standalone without external PostgreSQL -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
         <!-- A real PostgreSQL started in Docker for the concurrency tests (BookingApiTest) -->
         <dependency>
