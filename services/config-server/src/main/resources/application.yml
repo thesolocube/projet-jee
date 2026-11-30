@@ -1,0 +1,23 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_GIT_URI:file:///C:/Users/HP/ticketflow-config}
+          default-label: main
+          try-master-branch: false
+          clone-on-start: true
+          refresh-rate: 0
+          username: ${CONFIG_GIT_USERNAME:}
+          password: ${CONFIG_GIT_TOKEN:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
